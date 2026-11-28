@@ -4,30 +4,67 @@ USE examen_transversal;
 
 CREATE TABLE operador (
 id INT AUTO_INCREMENT PRIMARY KEY,
-rut VARCHAR(15) NOT NULL UNIQUE,
 nombre VARCHAR(100) NOT NULL,
-licencia VARCHAR(50) NOT NULL);
+rut VARCHAR(15) NOT NULL UNIQUE,
+numero INT NOT NULL
+);
 
-CREATE TABLE aeronave (
+CREATE TABLE avioneta (
 id INT AUTO_INCREMENT PRIMARY KEY,
 matricula VARCHAR(20) NOT NULL UNIQUE,
+fabricante VARCHAR(100) NOT NULL,
 modelo VARCHAR(100) NOT NULL,
-tipo VARCHAR(30) NOT NULL,
+ano_fabricacion INT NOT NULL,
 horas_vuelo DOUBLE NOT NULL,
-capacidad_pasajeros INT DEFAULT 0,
-cantidad_helices INT DEFAULT 0,
-autonomia_minutos INT DEFAULT 0,
-operador_id INT,
-FOREIGN KEY (operador_id) REFERENCES operador(id) ON DELETE SET NULL);
+estado VARCHAR(50) NOT NULL,
+plazas INT NOT NULL,
+tipo_motor VARCHAR(50) NOT NULL,
+rut_operador VARCHAR(15) NOT NULL,
+FOREIGN KEY (rut_operador) REFERENCES operador(rut) ON DELETE CASCADE
+);
 
-INSERT INTO operador (rut, nombre, licencia)
-VALUES
-('18.456.789-2', 'donkey kong', 'PIL-001'),
-('19.234.567-K', 'luigi bros', 'PIL-002'),
-('20.111.222-3', 'mario bros', 'PIL-003');
+CREATE TABLE helicoptero (
+id INT AUTO_INCREMENT PRIMARY KEY,
+matricula VARCHAR(20) NOT NULL UNIQUE,
+fabricante VARCHAR(100) NOT NULL,
+modelo VARCHAR(100) NOT NULL,
+ano_fabricacion INT NOT NULL,
+horas_vuelo DOUBLE NOT NULL,
+estado VARCHAR(50) NOT NULL,
+cantidad_aspas INT NOT NULL,
+tren_aterrizaje VARCHAR(50) NOT NULL,
+rut_operador VARCHAR(15) NOT NULL,
+FOREIGN KEY (rut_operador) REFERENCES operador(rut) ON DELETE CASCADE
+);
 
-INSERT INTO aeronave (matricula, modelo, tipo, horas_vuelo, capacidad_pasajeros, cantidad_helices, autonomia_minutos, operador_id)
+CREATE TABLE dron (
+id INT AUTO_INCREMENT PRIMARY KEY,
+matricula VARCHAR(20) NOT NULL UNIQUE,
+fabricante VARCHAR(100) NOT NULL,
+modelo VARCHAR(100) NOT NULL,
+ano_fabricacion INT NOT NULL,
+horas_vuelo DOUBLE NOT NULL,
+estado VARCHAR(50) NOT NULL,
+tiempo_vuelo INT NOT NULL,
+categoria VARCHAR(50) NOT NULL,
+rut_operador VARCHAR(15) NOT NULL,
+FOREIGN KEY (rut_operador) REFERENCES operador(rut) ON DELETE CASCADE
+);
+
+INSERT INTO operador (nombre, rut, numero)
 VALUES
-('CC-ABC', 'Cessna 172', 'Avioneta', 450.5, 4, 0, 0, 1),
-('CC-HEL', 'Bell 407', 'Helicoptero', 1200.0, 0, 4, 0, 2),
-('DR-900', 'DJI Matrice 300', 'Dron', 85.2, 0, 0, 55, 3);
+('donkey kong', '18.456.789-2', 911112222),
+('luigi bros', '19.234.567-K', 933334444),
+('mario bros', '20.111.222-3', 955556666);
+
+INSERT INTO avioneta (matricula, fabricante, modelo, ano_fabricacion, horas_vuelo, estado, plazas, tipo_motor, rut_operador)
+VALUES
+('CC-ABC', 'Cessna', 'Cessna 172', 2018, 450.5, 'Operativo', 4, 'Piston', '18.456.789-2');
+
+INSERT INTO helicoptero (matricula, fabricante, modelo, ano_fabricacion, horas_vuelo, estado, cantidad_aspas, tren_aterrizaje, rut_operador)
+VALUES
+('CC-HEL', 'Bell', 'Bell 407', 2020, 1200.0, 'Operativo', 4, 'Esquies', '19.234.567-K');
+
+INSERT INTO dron (matricula, fabricante, modelo, ano_fabricacion, horas_vuelo, estado, tiempo_vuelo, categoria, rut_operador)
+VALUES
+('DR-900', 'DJI', 'Matrice 300', 2024, 85.2, 'Operativo', 55, 'Industrial', '20.111.222-3');
