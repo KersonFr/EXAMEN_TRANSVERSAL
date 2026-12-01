@@ -8,7 +8,10 @@ import com.example.examen_transversal.Modelos.Helicoptero;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class RepositorioNaves {
 
@@ -144,6 +147,68 @@ public class RepositorioNaves {
                 }
             }
         }
+    }
+
+    public List<Aeronave> listarNaves() throws SQLException {
+        List<Aeronave> lista = new ArrayList<>();
+
+        try (Connection conn = ConexionDB.conectar()) {
+            String sql1 = "SELECT * FROM avioneta";
+            try (PreparedStatement ps = conn.prepareStatement(sql1);
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Avioneta a = new Avioneta(
+                            rs.getString("matricula"),
+                            rs.getString("fabricante"),
+                            rs.getString("modelo"),
+                            rs.getInt("ano_fabricacion"),
+                            rs.getDouble("horas_vuelo"),
+                            rs.getString("estado"),
+                            rs.getInt("plazas"),
+                            rs.getString("tipo_motor")
+                    );
+                    lista.add(a);
+                }
+            }
+
+
+            String sql2 = "SELECT * FROM helicoptero";
+            try (PreparedStatement ps = conn.prepareStatement(sql2);
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Helicoptero h = new Helicoptero(
+                            rs.getString("matricula"),
+                            rs.getString("fabricante"),
+                            rs.getString("modelo"),
+                            rs.getInt("ano_fabricacion"),
+                            rs.getDouble("horas_vuelo"),
+                            rs.getString("estado"),
+                            rs.getInt("cantidad_aspas"),
+                            rs.getString("tren_aterrizaje")
+                    );
+                    lista.add(h);
+                }
+            }
+
+            String sql3 = "SELECT * FROM dron";
+            try (PreparedStatement ps = conn.prepareStatement(sql3);
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Dron d = new Dron(
+                            rs.getString("matricula"),
+                            rs.getString("fabricante"),
+                            rs.getString("modelo"),
+                            rs.getInt("ano_fabricacion"),
+                            rs.getDouble("horas_vuelo"),
+                            rs.getString("estado"),
+                            rs.getInt("tiempo_vuelo"),
+                            rs.getString("categoria")
+                    );
+                    lista.add(d);
+                }
+            }
+        }
+        return lista;
     }
 
 }
