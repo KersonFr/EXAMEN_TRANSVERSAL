@@ -1,12 +1,13 @@
 package com.example.examen_transversal.Modelos;
 
-public class Aeronave {
+public abstract class Aeronave {
     private String matricula;
     private String fabricante;
     private String modelo;
     private int anoFabricacion;
     private double horasVuelo;
     private String estado;
+    private String nombreDueno;
 
     public Aeronave(String matricula, String fabricante, String modelo, int anoFabricacion, double horasVuelo, String estado) {
         this.matricula = matricula;
@@ -16,6 +17,17 @@ public class Aeronave {
         this.horasVuelo = horasVuelo;
         this.estado = estado;
     }
+    public abstract int getCosto();
+
+    public abstract String getTipo();
+
+    public String getNombreDueno(){
+        return nombreDueno;
+    }
+    public void setNombreDueno(String nombreDueno){
+        this.nombreDueno=nombreDueno;
+    }
+
 
     public String getMatricula() {
         return matricula;

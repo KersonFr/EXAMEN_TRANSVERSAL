@@ -153,7 +153,7 @@ public class RepositorioNaves {
         List<Aeronave> lista = new ArrayList<>();
 
         try (Connection conn = ConexionDB.conectar()) {
-            String sql1 = "SELECT * FROM avioneta";
+            String sql1 = "SELECT avioneta.*, operador.nombre FROM avioneta INNER JOIN operador ON avioneta.rut_operador = operador.rut";
             try (PreparedStatement ps = conn.prepareStatement(sql1);
                  ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -167,12 +167,12 @@ public class RepositorioNaves {
                             rs.getInt("plazas"),
                             rs.getString("tipo_motor")
                     );
+                    a.setNombreDueno(rs.getString("nombre"));
                     lista.add(a);
                 }
             }
 
-
-            String sql2 = "SELECT * FROM helicoptero";
+            String sql2 = "SELECT helicoptero.*, operador.nombre FROM helicoptero INNER JOIN operador ON helicoptero.rut_operador = operador.rut";
             try (PreparedStatement ps = conn.prepareStatement(sql2);
                  ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -186,11 +186,12 @@ public class RepositorioNaves {
                             rs.getInt("cantidad_aspas"),
                             rs.getString("tren_aterrizaje")
                     );
+                    h.setNombreDueno(rs.getString("nombre"));
                     lista.add(h);
                 }
             }
 
-            String sql3 = "SELECT * FROM dron";
+            String sql3 = "SELECT dron.*, operador.nombre FROM dron INNER JOIN operador ON dron.rut_operador = operador.rut";
             try (PreparedStatement ps = conn.prepareStatement(sql3);
                  ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -204,6 +205,7 @@ public class RepositorioNaves {
                             rs.getInt("tiempo_vuelo"),
                             rs.getString("categoria")
                     );
+                    d.setNombreDueno(rs.getString("nombre"));
                     lista.add(d);
                 }
             }
