@@ -18,6 +18,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.sql.SQLException;
 import java.time.Year;
@@ -26,10 +27,8 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 public class Controller {
-
     private final RepositorioNaves repositorio = new RepositorioNaves();
     private final ObservableList<Aeronave> datos = FXCollections.observableArrayList();
-
     @FXML
     private TableColumn<Aeronave, Integer> colCosto;
     @FXML
@@ -80,8 +79,92 @@ public class Controller {
     private TableView<Aeronave> tablaAeronaves;
 
     @FXML
-    private void initialize(){
+    public void initialize() {
+        comboAereo.getItems().addAll("Avioneta", "Helicóptero", "Dron");
+        comboEstado.getItems().addAll("Operativo", "En Mantenimiento", "Fuera de Servicio");
+        comboMotor.getItems().addAll("Pistón", "Turbohélice", "Eléctrico");
+        comboTren.getItems().addAll("Patines", "Ruedas Fijas", "Retráctil");
+        comboCategoria.getItems().addAll("Recreativo", "Comercial", "Agrícola", "Inspección");
+        colMatricula.setCellValueFactory(new PropertyValueFactory<>("matricula"));
+        colTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
+        colModelo.setCellValueFactory(new PropertyValueFactory<>("modelo"));
+        colDueno.setCellValueFactory(new PropertyValueFactory<>("nombreDueno"));
+        colEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
+        colCosto.setCellValueFactory(new PropertyValueFactory<>("costo"));
+        tablaAeronaves.setItems(datos);
+        cargarTabla();
+        desabilitarTodo();
+        comboAereo.setOnAction(e -> desabilitarTodo());
+    }
 
+    private void desabilitarTodo() {
+        String tipo = comboAereo.getValue();
+
+        txtMatricula.setDisable(true);
+        txtFabricante.setDisable(true);
+        txtModelo.setDisable(true);
+        txtAnoFabricacion.setDisable(true);
+        txtHorasVuelo.setDisable(true);
+        comboEstado.setDisable(true);
+        txtPlazas.setDisable(true);
+        comboMotor.setDisable(true);
+        txtAspas.setDisable(true);
+        comboTren.setDisable(true);
+        txtTiempoVuelo.setDisable(true);
+        comboCategoria.setDisable(true);
+
+        if ("Avioneta".equals(tipo)) {
+            txtMatricula.setDisable(false);
+            txtFabricante.setDisable(false);
+            txtModelo.setDisable(false);
+            txtAnoFabricacion.setDisable(false);
+            txtHorasVuelo.setDisable(false);
+            comboEstado.setDisable(false);
+            txtPlazas.setDisable(false);
+            comboMotor.setDisable(false);
+        }
+        if ("Helicóptero".equals(tipo)) {
+            txtMatricula.setDisable(false);
+            txtFabricante.setDisable(false);
+            txtModelo.setDisable(false);
+            txtAnoFabricacion.setDisable(false);
+            txtHorasVuelo.setDisable(false);
+            comboEstado.setDisable(false);
+            txtAspas.setDisable(false);
+            comboTren.setDisable(false);
+        }
+        if ("Dron".equals(tipo)) {
+            txtMatricula.setDisable(false);
+            txtFabricante.setDisable(false);
+            txtModelo.setDisable(false);
+            txtAnoFabricacion.setDisable(false);
+            txtHorasVuelo.setDisable(false);
+            comboEstado.setDisable(false);
+            txtTiempoVuelo.setDisable(false);
+            comboCategoria.setDisable(false);
+        }
+    }
+    private void limpiarCeldas() {
+        txtNombre.clear();
+        txtRut.clear();
+        txtFono.clear();
+
+        txtMatricula.clear();
+        txtFabricante.clear();
+        txtModelo.clear();
+        txtAnoFabricacion.clear();
+        txtHorasVuelo.clear();
+        comboEstado.setValue(null);
+
+        txtPlazas.clear();
+        comboMotor.setValue(null);
+        txtAspas.clear();
+        comboTren.setValue(null);
+        txtTiempoVuelo.clear();
+        comboCategoria.setValue(null);
+
+        comboAereo.setValue(null);
+        desabilitarTodo();
     }
 
     @FXML
