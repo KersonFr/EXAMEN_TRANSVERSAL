@@ -16,13 +16,19 @@ import java.util.List;
 public class RepositorioNaves {
 
     public void agregarOperadorMASnave(String nombre, String rut, int fono, Aeronave navesita) throws SQLException {
-        String sql = "insert into operador (rut, nombre, numero) values(?, ?, ?)";
+        try (Connection conn = ConexionDB.conectar()) {
+            conn.setAutoCommit(false);
 
-        try (Connection conn = ConexionDB.conectar(); PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, rut);
-            ps.setString(2, nombre);
-            ps.setInt(3, fono);
-            ps.executeUpdate();
+            try {
+                if (!existeOperador(conn, rut)) {
+                    String sql = "insert into operador (rut, nombre, numero) values(?, ?, ?)";
+                    try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                        ps.setString(1, rut);
+                        ps.setString(2, nombre);
+                        ps.setInt(3, fono);
+                        ps.executeUpdate();
+                    }
+                }
 
             if (navesita instanceof Avioneta) {
                 Avioneta avions = (Avioneta) navesita;
@@ -71,6 +77,11 @@ public class RepositorioNaves {
                     ps4.setString(9, rut);
                     ps4.executeUpdate();
                 }
+            }
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
             }
         }
     }
@@ -213,4 +224,52 @@ public class RepositorioNaves {
         return lista;
     }
 
+    public boolean existeMatricula(String matricula) throws SQLException {
+        String sql = "SELECT 1 FROM avioneta WHERE matricula = ? "
+                     + "UNION SELECT 1 FROM helicoptero WHERE matricula = ? "
+                     + "UNION SELECT 1 FROM dron WHERE matricula = ?";
+        try (Connection conn = ConexionDB.conectar();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, matricula);
+            ps.setString(2, matricula);
+            ps.setString(3, matricula);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    public int contarEnHangar(String tabla) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM " + tabla + " WHERE estado <> 'Entregado'";
+        try (Connection conn = ConexionDB.conectar();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            return rs.next() ? rs.getInt(1) : 0;
+        }
+    }
+
+    public int contarNavesActivas(String rut) throws SQLException {
+        String sql = "SELECT (SELECT COUNT(*) FROM avioneta WHERE rut_operador = ? AND estado <> 'Entregado')"
+                     + " + (SELECT COUNT(*) FROM helicoptero WHERE rut_operador = ? AND estado <> 'Entregado')"
+                     + " + (SELECT COUNT(*) FROM dron WHERE rut_operador = ? AND estado <> 'Entregado')";
+        try (Connection conn = ConexionDB.conectar();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, rut);
+            ps.setString(2, rut);
+            ps.setString(3, rut);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
+    private boolean existeOperador(Connection conn, String rut) throws SQLException {
+        String sql = "SELECT 1 FROM operador WHERE rut = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, rut);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
 }
